@@ -1381,7 +1381,7 @@ function openMv(m){
   curMv=m||null;fillSel($('mVin'),vins.map(function(v){return[v.id,v.nom]}));
   $('dMvT').textContent=m?'Modifier le mouvement':'Nouveau mouvement';
   setType(m?m.type:'vente');
-  $('mVin').value=m?m.vin:vins[0].id;
+  $('mVin').value=m?m.vin:(($('fVin').value&&vinById($('fVin').value))?$('fVin').value:vins[0].id);
   var q=m?num(m.qte):0;$('mC').value=m?Math.floor(q/6):0;$('mB').value=m?q%6:0;
   $('mDate').value=m?m.date:today();$('mCli').value=m?(m.client||''):'';$('mNote').value=m?(m.note||''):'';
   $('mErr').textContent='';$('mDel').hidden=!m;updTot();$('dMv').showModal();
