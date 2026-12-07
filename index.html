@@ -565,7 +565,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </section>
 
   <section id="stk-v-mouvements" hidden>
-    <div class="row-h"><h2>Historique</h2></div>
+    <div class="row-h"><h2>Historique</h2><button type="button" id="stk-allVins" class="ghost sm">Tous les vins</button></div>
     <div class="filters">
       <select id="stk-fType"><option value="">Tous les types</option><option value="vente">Ventes</option><option value="degustation">Dégustations</option><option value="offert">Offert / casse</option><option value="entree">Entrées de stock</option></select>
       <select id="stk-fVin"><option value="">Tous les vins</option></select>
@@ -1122,14 +1122,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 tbody tr:nth-child(even) td{background:transparent}
 th{color:var(--bx)}
 td{color:var(--fg)}
-.stk-head h2,.row-h h2{color:var(--or2)}
+.row-h h2{color:#fff1d6;font-size:30px}
+.stk-head+.hint,section>.hint,.row-h .hint{color:#d8cabd}
+.card.click{cursor:pointer;transition:.15s}
+.card.click:hover{border-color:var(--or);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.more{margin-top:8px;font-size:13px;font-weight:700;color:var(--bx)}
 button.ghost{background:rgba(255,255,255,.92)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
   .fab{position:fixed;right:72px;bottom:calc(18px + env(safe-area-inset-bottom));padding:15px 22px;font-size:17px;border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid var(--or);z-index:5}
   .stk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:var(--or2)}
+  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;color:#fff1d6}
   .stk-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
   .stk-tabs button{background:var(--surf);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px;white-space:nowrap}
   .stk-tabs button.on{background:var(--bx);color:#fff;border-color:var(--bx)}
@@ -1164,7 +1168,7 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
 function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
@@ -1192,7 +1196,7 @@ function renderStock(){
     var mini=el('div',{class:'mini'});var sv=0,sd=0;mvs.forEach(function(m){if(m.vin!==v.id)return;if(m.type==='vente')sv+=num(m.qte);if(m.type==='degustation')sd+=num(m.qte)});
     mini.appendChild(el('span',null,'Vendu : '+sv));mini.appendChild(el('span',null,'Dégusté : '+sd));
     if(num(v.prixPart)>0&&s>0)mini.appendChild(el('span',null,'Valeur : '+eur(s*num(v.prixPart))));
-    c.appendChild(mini);g.appendChild(c);
+    c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir()}});g.appendChild(c);
   });
   $('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
 }
