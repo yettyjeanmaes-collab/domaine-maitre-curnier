@@ -1054,6 +1054,9 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 #stk .card.anim{animation:mcin .5s both}
 @keyframes mcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#stk .card.anim{animation:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stk .stk-head h2,:root:not([data-theme="light"]) #stk .row-h h2{color:#fff1d6}:root:not([data-theme="light"]) #stk .stk-head+.hint,:root:not([data-theme="light"]) #stk section>.hint,:root:not([data-theme="light"]) #stk .row-h .hint{color:#d8cabd}}
+:root[data-theme="dark"] #stk .stk-head h2,:root[data-theme="dark"] #stk .row-h h2{color:#fff1d6}
+:root[data-theme="dark"] #stk .stk-head+.hint,:root[data-theme="dark"] #stk section>.hint,:root[data-theme="dark"] #stk .row-h .hint{color:#d8cabd}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
@@ -1138,8 +1141,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 tbody tr:nth-child(even) td{background:transparent}
 th{color:var(--bx)}
 td{color:var(--fg)}
-.row-h h2{color:#fff1d6;font-size:30px}
-.stk-head+.hint,section>.hint,.row-h .hint{color:#d8cabd}
+.row-h h2{color:var(--bx);font-size:30px}
+.stk-head+.hint,section>.hint,.row-h .hint{color:var(--mut)}
 .card.click{cursor:pointer;transition:.15s}
 .card.click:hover{border-color:var(--or);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .more{margin-top:8px;font-size:13px;font-weight:700;color:var(--bx)}
@@ -1149,7 +1152,7 @@ button.ghost{background:rgba(255,255,255,.92)}
 [hidden]{display:none!important}
   .fab{position:fixed;right:72px;bottom:calc(18px + env(safe-area-inset-bottom));padding:15px 22px;font-size:17px;border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid var(--or);z-index:5}
   .stk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;color:#fff1d6}
+  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;color:var(--bx)}
   .stk-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
   .stk-tabs button{background:var(--surf);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px;white-space:nowrap}
   .stk-tabs button.on{background:var(--bx);color:#fff;border-color:var(--bx)}
