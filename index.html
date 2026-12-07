@@ -564,6 +564,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
 
   <section id="stk-v-stock">
     <div class="row-h"><h2>Stock restant</h2><span id="stk-tot" class="hint"></span></div>
+    <div id="stk-valo" class="valo" hidden></div><div id="stk-alert" class="alerte" hidden></div>
     <div id="stk-stockGrid" class="grid"></div>
   </section>
 
@@ -591,6 +592,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </section>
 
 
+<nav id="stk-bnav" aria-label="Stock"><button type="button" data-v="stock"><b>📦</b>Stock</button><button type="button" data-v="mouvements"><b>🕘</b>Historique</button><button type="button" id="stk-bplus" aria-label="Enregistrer une vente ou une dégustation" disabled>＋</button><button type="button" data-v="bilan"><b>📊</b>Bilan</button></nav>
 <button id="stk-fab" class="fab" disabled>＋ <span class="fl">Enregistrer une vente ou une dégustation</span><span class="fs">Vente / dégustation</span></button>
 <div id="stk-toast" class="toast"></div>
 
@@ -1054,7 +1056,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 #stk .badge{padding:4px 10px}
 #stk .jauge{height:6px;border-radius:6px;background:#eadfd2;margin:10px 0 2px;overflow:hidden}
 #stk .jauge i{display:block;height:100%;border-radius:6px;background:var(--c)}
-#stk .card.anim{animation:mcin .5s both}
+#stk .card.anim{animation:mcin .5s backwards}
 @keyframes mcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#stk .card.anim{animation:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stk .stk-head h2,:root:not([data-theme="light"]) #stk .row-h h2{color:#fff1d6}:root:not([data-theme="light"]) #stk .stk-head+.hint,:root:not([data-theme="light"]) #stk section>.hint,:root:not([data-theme="light"]) #stk .row-h .hint{color:#d8cabd}}
@@ -1074,7 +1076,7 @@ footer.ft .ft-web{gap:8px 10px}
 footer.ft .ft-web a{padding:6px 14px;border-radius:20px;background:rgba(255,255,255,.12);border-bottom:0;transition:background .2s}
 footer.ft .ft-web a:hover{background:rgba(232,200,154,.3)}
 @keyframes mcfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#v-degustation:not([hidden]),#v-documents:not([hidden]),#v-contact:not([hidden]),#v-commande-pro:not([hidden]),#v-commande-particulier:not([hidden]){animation:mcfade .35s both}
+#v-degustation:not([hidden]),#v-documents:not([hidden]),#v-contact:not([hidden]),#v-commande-pro:not([hidden]),#v-commande-particulier:not([hidden]){animation:mcfade .35s backwards}
 @media (prefers-reduced-motion:reduce){#v-degustation,#v-documents,#v-contact,#v-commande-pro,#v-commande-particulier{animation:none!important}}
 @media (max-width:640px){.tabs:not(.subtabs) a{padding:14px 14px}.bon p,.bon li{font-size:16px;line-height:1.6}}
 
@@ -1158,6 +1160,54 @@ nav.subtabs a::after{display:none!important}
 
 #stk .card .addmv{display:block;width:100%;margin-top:10px;background:#fff;color:#701a20;border:1px solid #701a20;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;box-shadow:none}
 #stk .card .addmv:hover{background:#701a20;color:#fff}
+
+#stk .valo{background:linear-gradient(135deg,#7a1c23,#5c1318);color:#fff;border-radius:14px;border-top:3px solid #b8913f;padding:10px 14px;margin:0 0 12px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#stk .alerte{background:#3a2a10;border:1px solid #7a5a20;color:#f0d49a;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px}
+#stk-bnav{display:none}
+@media (max-width:640px){
+#stk .stk-tabs{display:none!important}
+#stk .fab{display:none!important}
+#stk{padding-bottom:110px}
+body:has(#sub-stock:not([hidden])) .totop{bottom:calc(88px + env(safe-area-inset-bottom,0px));right:12px}
+#stk-bnav{display:grid;grid-template-columns:1fr 1fr 84px 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#1b1b1b;border-top:1px solid #363636;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.4)}
+#stk #stk-bnav button{background:transparent;border:0;color:#b9b2aa;font-size:12px;padding:6px 2px;border-radius:10px;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+#stk #stk-bnav button b{font-size:21px;line-height:1}
+#stk #stk-bnav button.on{color:#d0634f;font-weight:700}
+#stk #stk-bnav #stk-bplus{width:62px;height:62px;margin:-26px auto 0;border-radius:50%;background:#701a20;border:3px solid #b8913f;color:#fff;font-size:34px;line-height:1;padding:0;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#stk #stk-bnav #stk-bplus:disabled{opacity:.5}
+body:has(#sub-stock:not([hidden])){padding-bottom:84px}
+#stk-stockGrid{grid-template-columns:1fr;gap:8px}
+#stk .card{display:grid;grid-template-columns:1fr auto 40px;grid-template-areas:"nom etat plus" "ap qty plus" "jg jg jg";align-items:center;column-gap:10px;row-gap:2px;padding:10px 12px 10px 18px}
+#stk .card h3{grid-area:nom;font-size:17px;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stk .card .ap{grid-area:ap;margin:0}
+#stk .card .badge{grid-area:etat;position:static;justify-self:end;font-size:11px;padding:3px 8px}
+#stk .card .qty{grid-area:qty;margin:0;justify-self:end}
+#stk .card .qty small{display:none}
+#stk .card .qty b{font-size:26px}
+#stk .card .jauge{grid-area:jg;margin:6px 0 0}
+#stk .card .mini,#stk .card .more{display:none}
+#stk .card .addmv{grid-area:plus;width:40px;height:40px;border-radius:50%;padding:0;margin:0;font-size:0;background:#701a20;color:#fff;border:0;display:grid;place-items:center}
+#stk .card .addmv::before{content:"＋";font-size:24px;line-height:1}
+#stk #stk-v-bilan .scroll{overflow:visible}
+#stk #stk-v-bilan table{display:block;min-width:0;border-radius:14px}
+#stk #stk-v-bilan thead{display:none}
+#stk #stk-v-bilan tbody,#stk #stk-v-bilan tfoot{display:block}
+#stk #stk-v-bilan tr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#stk #stk-v-bilan tbody tr td,#stk #stk-v-bilan tfoot tr th{display:block;border:0;padding:5px 2px;text-align:center;background:#f6efe6;border-radius:10px;white-space:normal;font-weight:700;font-size:17px}
+#stk #stk-v-bilan tbody tr td:first-child,#stk #stk-v-bilan tfoot tr th:first-child{grid-column:1/-1;background:transparent;text-align:left;font-family:var(--display);font-size:17px;color:var(--bx);font-weight:400;padding:0 0 2px}
+#stk #stk-v-bilan tr>:nth-child(n+2)::before{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:400}
+#stk #stk-v-bilan tr>:nth-child(2)::before{content:"Entrées"}
+#stk #stk-v-bilan tr>:nth-child(3)::before{content:"Vendu"}
+#stk #stk-v-bilan tr>:nth-child(4)::before{content:"Dégusté"}
+#stk #stk-v-bilan tr>:nth-child(5)::before{content:"Offert"}
+#stk #stk-v-bilan tr>:nth-child(6){grid-column:1/-1}
+#stk #stk-v-bilan tr>:nth-child(6)::before{content:"Ventes €"}
+#stk #stk-v-bilan tfoot tr{background:var(--bx);border-radius:0 0 14px 14px;border-bottom:0}
+#stk #stk-v-bilan tfoot tr th{background:rgba(255,255,255,.16);color:#fff}
+#stk #stk-v-bilan tfoot tr th:first-child{background:transparent;color:#fff}
+#stk #stk-v-bilan tfoot tr>th:nth-child(n+2)::before{color:#f0d49a}
+#stk #stk-v-bilan .ghost{width:100%;margin-bottom:8px}
+}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
@@ -1287,8 +1337,8 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
-function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
+function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button,#stk-bnav button[data-v]').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);scrollTo({top:0})})});$('bplus').addEventListener('click',function(){openMv(null)});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
@@ -1298,10 +1348,10 @@ function render(){
 }
 var firstAnim=true;
 function renderStock(){
-  var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1;vins.forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
+  var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1,vp=0,vr=0,low=0;vins.forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
   if(!vins.length){g.appendChild(el('div',{class:'empty'},'Aucun vin pour l’instant. Ajoutez-en dans « Vins & réglages ».'));$('tot').textContent='';return}
   vins.forEach(function(v){
-    var s=stockOf(v.id);tot+=Math.max(0,s);
+    var s=stockOf(v.id);tot+=Math.max(0,s);vp+=Math.max(0,s)*num(v.prixPart);vr+=Math.max(0,s)*num(v.prixPro);if(v.seuil!=null&&v.seuil!==''&&s<num(v.seuil))low++;
     var c=el('div',{class:'card'});c.style.setProperty('--c',COUL[v.couleur]||'#701a20');if(firstAnim){c.classList.add('anim');c.style.animationDelay=(idx*60)+'ms'}idx++;
     var h=el('h3');var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';h.appendChild(d);h.appendChild(document.createTextNode(v.nom||''));c.appendChild(h);
     c.appendChild(el('div',{class:'ap'},v.appellation||''));
@@ -1319,7 +1369,7 @@ function renderStock(){
     if(num(v.prixPart)>0&&s>0)mini.appendChild(el('span',null,'Valeur : '+eur(s*num(v.prixPart))));
     c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));var ab=el('button',{class:'addmv',type:'button'},'＋ Ajouter ou vendre');ab.addEventListener('click',function(e){e.stopPropagation();openMv(null,v.id)});ab.hidden=!canWrite;c.appendChild(ab);c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ouvrir()}});g.appendChild(c);
   });
-  firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
+  var hasP=vins.some(function(v){return num(v.prixPart)>0||num(v.prixPro)>0});var vl=$('valo');vl.hidden=!hasP;if(hasP)vl.textContent='Stock valorisé : '+eur(vp)+' TTC (particuliers) · '+eur(vr)+' HT (pros)';var al=$('alert');al.hidden=!low;if(low)al.textContent='⚠ '+low+' vin'+(low>1?'s':'')+' sous le seuil d’alerte';firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
 }
 function fillSel(sel,opts,first){var cur=sel.value;sel.textContent='';if(first)sel.appendChild(el('option',{value:''},first));opts.forEach(function(o){sel.appendChild(el('option',{value:o[0]},o[1]))});sel.value=cur;if(sel.value!==cur)sel.value=''}
 function renderFilters(){
@@ -1416,7 +1466,7 @@ $('fVinF').addEventListener('submit',function(e){
 $('vDel').addEventListener('click',function(){if(!curVin)return;var v=curVin;var n=mvs.filter(function(m){return m.vin===v.id}).length;if(n){$('vErr').textContent='Impossible de supprimer : ce vin a '+n+' mouvement(s) dans l’historique.';return}$('dVin').close();confirmBox('Supprimer « '+v.nom+' » ?').then(function(ok){if(!ok)return;delVin(v.id).then(function(){toast('Vin supprimé')},function(er){toast(writeErr(er))})})});
 
 function writeErr(er){var c=er&&er.code;if(c==='42501'||c==='PGRST301'){return 'Votre compte n’est pas autorisé à modifier le stock.'}if(c==='23503')return 'Ce vin est utilisé par des mouvements.';return 'Enregistrement impossible pour le moment, réessayez.'}
-function applyWrite(){$('fab').disabled=!canWrite||!sb;$('fab').hidden=!canWrite;render()}
+function applyWrite(){$('bplus').disabled=!canWrite||!sb;$('fab').disabled=!canWrite||!sb;$('fab').hidden=!canWrite;render()}
 
 /* ---------- export CSV (sans service externe) ---------- */
 function csv(rows){return '﻿'+rows.map(function(r){return r.map(function(c){c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
