@@ -472,11 +472,11 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </header>
 
   <nav class="tabs" aria-label="Sections">
-    <a href="#fiches" data-v="fiches">Fiches techniques</a>
-    <a href="#commande-pro" data-v="commande-pro">Bon de commande Professionnels</a>
-    <a href="#commande-particulier" data-v="commande-particulier">Bon de commande Particuliers</a>
-    <a href="#degustation" data-v="degustation">Demande de dégustation</a>
-    <a href="#contact" data-v="contact">Nous contacter</a>
+    <a href="#fiches" data-v="fiches">Nos vins</a>
+    <a href="#commande-pro" data-v="commande-pro">Commande professionnels</a>
+    <a href="#commande-particulier" data-v="commande-particulier">Commande particuliers</a>
+    <a href="#degustation" data-v="degustation">Dégustation</a>
+    <a href="#contact" data-v="contact">Contact</a>
     <!-- Onglet temporaire : à protéger par un mot de passe / code numérique -->
     <a href="#documents" data-v="documents">Espace réservé</a>
   </nav>
@@ -534,11 +534,12 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
 <p style="margin:8px 0 4px"><b>iPhone / iPad (Safari)</b> : ouvrez l’adresse du site, touchez <b>Partager</b> (carré avec une flèche), puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</p>
 <p style="margin:4px 0"><b>Android (Chrome)</b> : ouvrez l’adresse du site, touchez le menu <b>⋮</b>, puis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</p>
 <p style="margin:4px 0">L’icône <b>Maître Curnier</b> s’ouvre sur toute l’application : fiches, bons de commande, demande de dégustation, contact et Espace réservé (documents, cours, vin &amp; plat et stock). Sur Android, un appui long sur l’icône propose des raccourcis directs, dont le stock.</p></details>
+<h2 class="hub-t">Que souhaitez-vous faire ?</h2>
 <nav class="tabs subtabs" aria-label="Espace réservé">
-      <a href="#documents" data-sub="documents">Documents</a>
-      <a href="#cours" data-sub="cours">Cours</a>
-      <a href="#vinplat" data-sub="vinplat">Vin &amp; plat</a>
-      <a href="#stock" data-sub="stock">Stock</a>
+      <a href="#documents" data-sub="documents"><span class="hi">📄</span><b>Documents</b><small>Bons de commande, dossiers, guides</small></a>
+      <a href="#cours" data-sub="cours"><span class="hi">🎓</span><b>Cours</b><small>Œnologie, étape par étape</small></a>
+      <a href="#vinplat" data-sub="vinplat"><span class="hi">🍷</span><b>Vin &amp; plat</b><small>Les accords pour chaque cuvée</small></a>
+      <a href="#stock" data-sub="stock"><span class="hi">📦</span><b>Stock</b><small>Ventes, dégustations, réassorts</small></a>
     </nav>
     <div id="sub-documents"><div class="docs" id="docs-grid"></div></div>
     <div id="sub-cours" hidden>
@@ -584,11 +585,11 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   <section id="stk-v-vins" hidden>
     <div class="row-h"><h2>Vins &amp; réglages</h2><span><button type="button" id="stk-back" class="ghost sm">← Retour au stock</button> <button id="stk-addVin" class="ghost sm">+ Ajouter un vin</button></span></div>
     <div class="scroll"><table><thead><tr><th>Vin</th><th class="n">Alerte sous</th><th class="n">Prix part.</th><th class="n">Prix pro</th><th></th></tr></thead><tbody id="stk-vinBody"></tbody></table></div>
-    <p class="hint">Le stock de départ laissé par le domaine se saisit avec « + Mouvement » → <b>Entrée de stock</b>. Les prix sont facultatifs.</p>
+    <p class="hint">Le stock de départ laissé par le domaine se saisit avec « Enregistrer une vente ou une dégustation » → <b>Entrée de stock</b>. Les prix sont facultatifs.</p>
   </section>
 
 
-<button id="stk-fab" class="fab" disabled>+ Mouvement</button>
+<button id="stk-fab" class="fab" disabled>＋ Enregistrer une vente ou une dégustation</button>
 <div id="stk-toast" class="toast"></div>
 
 <dialog id="stk-dMv">
@@ -1074,6 +1075,22 @@ footer.ft .ft-web a:hover{background:rgba(232,200,154,.3)}
 #v-degustation:not([hidden]),#v-documents:not([hidden]),#v-contact:not([hidden]),#v-commande-pro:not([hidden]),#v-commande-particulier:not([hidden]){animation:mcfade .35s both}
 @media (prefers-reduced-motion:reduce){#v-degustation,#v-documents,#v-contact,#v-commande-pro,#v-commande-particulier{animation:none!important}}
 @media (max-width:640px){.tabs:not(.subtabs) a{padding:14px 14px}.bon p,.bon li{font-size:16px;line-height:1.6}}
+
+.hub-t{font-family:var(--display);font-weight:400;font-size:24px;color:var(--fg);margin:6px 0 10px}
+nav.subtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;border-bottom:0;margin:0 0 18px}
+nav.subtabs a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-top:3px solid #b8913f;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .2s,border-color .2s;margin-bottom:0;white-space:normal}
+nav.subtabs a:hover{transform:translateY(-3px);background:var(--surface)}
+nav.subtabs a .hi{font-size:26px;line-height:1}
+nav.subtabs a b{font-family:var(--display);font-weight:400;font-size:21px;color:var(--fg)}
+nav.subtabs a small{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0}
+nav.subtabs a[aria-current="page"]{border-color:var(--wine);border-top-color:var(--wine)}
+nav.subtabs a[aria-current="page"] b{color:var(--wine)}
+nav.subtabs a::after{display:none!important}
+@media (max-width:640px){nav.subtabs{grid-template-columns:1fr 1fr;overflow:visible;flex-wrap:wrap}nav.subtabs a{padding:12px}}
+#stk .fab{max-width:min(420px,calc(100vw - 96px));white-space:normal;text-align:left;line-height:1.2;padding:13px 20px;font-size:16px}
+#stk .hint,.docs-head p,.hint{font-size:15px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--muted:#c2c7cd}}
+:root[data-theme="dark"]{--muted:#c2c7cd}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
