@@ -1155,6 +1155,9 @@ nav.subtabs a::after{display:none!important}
 #stk .df{gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #e6dcd0}
 #stk .df button{border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700}
 #stk .df button:not(.ghost){box-shadow:0 4px 12px rgba(112,26,32,.35)}
+
+#stk .card .addmv{display:block;width:100%;margin-top:10px;background:#fff;color:#701a20;border:1px solid #701a20;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;box-shadow:none}
+#stk .card .addmv:hover{background:#701a20;color:#fff}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
@@ -1314,7 +1317,7 @@ function renderStock(){
     var mini=el('div',{class:'mini'});var sv=0,sd=0;mvs.forEach(function(m){if(m.vin!==v.id)return;if(m.type==='vente')sv+=num(m.qte);if(m.type==='degustation')sd+=num(m.qte)});
     mini.appendChild(el('span',null,'Vendu : '+sv));mini.appendChild(el('span',null,'Dégusté : '+sd));
     if(num(v.prixPart)>0&&s>0)mini.appendChild(el('span',null,'Valeur : '+eur(s*num(v.prixPart))));
-    c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir()}});g.appendChild(c);
+    c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));var ab=el('button',{class:'addmv',type:'button'},'＋ Ajouter ou vendre');ab.addEventListener('click',function(e){e.stopPropagation();openMv(null,v.id)});ab.hidden=!canWrite;c.appendChild(ab);c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ouvrir()}});g.appendChild(c);
   });
   firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
 }
@@ -1376,12 +1379,12 @@ document.querySelectorAll('#stk-typeBtns button').forEach(function(b){b.addEvent
 function updTot(){var q=num($('mC').value)*6+num($('mB').value);var v=vinById($('mVin').value);var t='= '+q+' bouteille'+(q>1?'s':'');if(v&&curType!=='entree'){var s=stockOf(v.id)+(curMv&&curMv.vin===v.id&&curMv.type!=='entree'?num(curMv.qte):0)-(curMv&&curMv.vin===v.id&&curMv.type==='entree'?num(curMv.qte):0);t+=' · stock actuel : '+s}$('mTot').textContent=t}
 ['mC','mB','mVin'].forEach(function(id){$(id).addEventListener('input',updTot)});
 document.querySelectorAll('#stk-typeBtns button').forEach(function(b){b.addEventListener('click',updTot)});
-function openMv(m){
+function openMv(m,pre){
   if(!vins.length){toast('Ajoutez d’abord un vin');return}
   curMv=m||null;fillSel($('mVin'),vins.map(function(v){return[v.id,v.nom]}));
   $('dMvT').textContent=m?'Modifier le mouvement':'Nouveau mouvement';
   setType(m?m.type:'vente');
-  $('mVin').value=m?m.vin:(($('fVin').value&&vinById($('fVin').value))?$('fVin').value:vins[0].id);
+  $('mVin').value=m?m.vin:((pre&&vinById(pre))?pre:((!$('v-mouvements').hidden&&$('fVin').value&&vinById($('fVin').value))?$('fVin').value:vins[0].id));
   var q=m?num(m.qte):0;$('mC').value=m?Math.floor(q/6):0;$('mB').value=m?q%6:0;
   $('mDate').value=m?m.date:today();$('mCli').value=m?(m.client||''):'';$('mNote').value=m?(m.note||''):'';
   $('mErr').textContent='';$('mDel').hidden=!m;updTot();$('dMv').showModal();
@@ -1395,7 +1398,7 @@ $('fMv').addEventListener('submit',function(e){
   var body={date:$('mDate').value,vin:$('mVin').value,type:curType,qte:q,client:$('mCli').value.trim(),note:$('mNote').value.trim(),cree:curMv?curMv.cree:new Date().toISOString(),modifie:new Date().toISOString()};
   $('mSave').disabled=true;
   var wasEdit=!!curMv;
-  saveMv(body,curMv?curMv.id:null).then(function(){$('dMv').close();toast(wasEdit?'Mouvement modifié':'Mouvement enregistré')},function(er){$('mErr').textContent=writeErr(er)}).then(function(){$('mSave').disabled=false});
+  saveMv(body,curMv?curMv.id:null).then(function(){$('dMv').close();if(!wasEdit)go('stock');toast(wasEdit?'Mouvement modifié':'Mouvement enregistré')},function(er){$('mErr').textContent=writeErr(er)}).then(function(){$('mSave').disabled=false});
 });
 $('mDel').addEventListener('click',function(){if(!curMv)return;var m=curMv;$('dMv').close();confirmBox('Supprimer ce mouvement ('+(TYPES[m.type]||'')+', '+num(m.qte)+' bt, '+fmtD(m.date)+') ?').then(function(ok){if(!ok)return;delMv(m.id).then(function(){toast('Mouvement supprimé')},function(er){toast(writeErr(er))})})});
 
