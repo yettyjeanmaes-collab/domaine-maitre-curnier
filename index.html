@@ -344,7 +344,9 @@ footer{font-family:var(--sans);font-size:13px;color:var(--muted);border-top:1px 
 /* 5. Couleur par type de vin */
 .fiche{--tc:var(--wine)}
 .fiche[data-type="rose"]{--tc:#c2577f}.fiche[data-type="blanc"]{--tc:#b8932a}.fiche[data-type="doux"]{--tc:#b8742a}.fiche[data-type="bulles"]{--tc:#a88a3e}
-.fiche .f-head{border-bottom:3px solid var(--tc)}
+.fiche .f-head{border-bottom:0;position:relative;padding-bottom:16px}
+.fiche .f-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--tc),transparent)}
+.fiche .f-head::before{content:"";position:absolute;left:0;bottom:0;width:64px;height:3px;z-index:1;background:linear-gradient(90deg,#b8913f,rgba(184,145,63,0))}
 .fiche .photo{box-shadow:inset 0 3px 0 var(--tc)}
 .fiche .blk h3{color:var(--tc)}
 /* 6. Pied de page */
