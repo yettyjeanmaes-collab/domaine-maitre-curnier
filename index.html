@@ -563,6 +563,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
 
   <section id="stk-v-stock">
     <div class="row-h"><h2>Stock restant</h2><span id="stk-tot" class="hint"></span></div>
+    <button type="button" id="stk-recBtn" class="ghost sm" style="margin:0 0 10px" hidden>📥 Réception de stock</button>
     <button type="button" id="stk-hide" class="hidebtn" hidden></button><div id="stk-valo" class="valo" hidden></div><div id="stk-alert" class="alerte" hidden></div>
     <div id="stk-stockGrid" class="grid"></div>
     <details id="stk-deg" class="deg"><summary><span>🥂 Stock dégustation</span><span id="stk-degTot" class="hint"></span></summary><div id="stk-degList"></div><div id="stk-degLast"></div><p class="hint">Bouteilles à part, réservées aux dégustations : elles ne touchent pas au stock de vente.</p></details>
@@ -574,6 +575,8 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
       <select id="stk-fType"><option value="">Tous les types</option><option value="vente">Ventes</option><option value="degustation">Dégustations</option><option value="offert">Offert / casse</option><option value="entree">Entrées de stock</option></select>
       <select id="stk-fVin"><option value="">Tous les vins</option></select>
       <select id="stk-fMois"><option value="">Tous les mois</option></select>
+      <select id="stk-fPer"><option value="">Toute période</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="mois">Ce mois-ci</option></select>
+      <input id="stk-fQ" type="search" placeholder="Rechercher (client, lieu, note…)" autocomplete="off">
     </div>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Vin</th><th>Type</th><th class="n">Qté</th><th>Client / lieu</th><th></th></tr></thead><tbody id="stk-mvBody"></tbody></table></div>
   </section>
@@ -627,6 +630,23 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </form>
 </dialog>
 
+<dialog id="stk-dRec">
+  <form id="stk-fRec">
+    <div class="dh">Réception de stock</div>
+    <div class="db">
+      <div class="two">
+        <div><label for="stk-rDate">Date</label><input id="stk-rDate" type="date" required></div>
+        <div><label for="stk-rLieu">Origine</label><input id="stk-rLieu" type="text" maxlength="120" value="Domaine"></div>
+      </div>
+      <div class="hint" style="margin:8px 0 4px">Indiquez les cartons (de 6) et/ou bouteilles reçus. Laissez 0 pour les vins non reçus.</div>
+      <div id="stk-rList"></div>
+      <div class="hint" id="stk-rTot" style="margin-top:8px"></div>
+      <div class="err-t" id="stk-rErr"></div>
+    </div>
+    <div class="df"><span style="flex:1"></span><button type="button" class="ghost" id="stk-rCancel">Annuler</button><button type="submit" id="stk-rSave">Enregistrer la réception</button></div>
+  </form>
+</dialog>
+
 <dialog id="stk-dDeg">
   <form id="stk-fDeg">
     <div class="dh">Stock dégustation</div>
@@ -658,6 +678,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
         <div><label for="stk-vPp">Prix particulier (€)</label><input id="stk-vPp" type="number" min="0" step="0.01" inputmode="decimal"></div>
         <div><label for="stk-vPr">Prix pro (€)</label><input id="stk-vPr" type="number" min="0" step="0.01" inputmode="decimal"></div>
       </div>
+      <label class="chk" style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="stk-vAct" style="width:auto;margin:0"> Vin disponible (décocher pour le masquer du stock)</label>
       <div class="err-t" id="stk-vErr"></div>
     </div>
     <div class="df"><button type="button" class="ghost" id="stk-vDel" hidden>Supprimer</button><span style="flex:1"></span><button type="button" class="ghost" id="stk-vCancel">Annuler</button><button type="submit">Enregistrer</button></div>
@@ -1134,7 +1155,8 @@ nav.subtabs a::after{display:none!important}
 #stk .fab .fl{display:none}#stk .fab .fs{display:inline}
 #stk .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #stk .filters select{width:100%;font-size:15px;padding:9px 10px}
-#stk-fVin{grid-column:1/-1}
+#stk-fVin,#stk-fQ{grid-column:1/-1}
+#stk-fQ{width:100%;font-size:16px;padding:9px 10px}
 #stk-v-mouvements .scroll{overflow:visible}
 #stk-v-mouvements table{min-width:0;display:block;border-radius:14px}
 #stk-v-mouvements thead{display:none}
@@ -1199,6 +1221,11 @@ nav.subtabs a::after{display:none!important}
 #stk .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 #stk .dgrid b{display:block;font:700 24px/1.1 Georgia,serif;color:var(--fg)}
 #stk .dgrid small{color:var(--mut);font-size:12px}
+#stk .rr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#stk .rn{flex:1;min-width:0;font-weight:600;color:var(--fg)}
+#stk .rf{display:flex;flex-direction:column;align-items:center;margin:0;width:74px}
+#stk .rf input{width:100%;text-align:center;font-size:17px;padding:8px 4px}
+#stk .rf small{font-size:11px;color:var(--mut)}
 #stk .hidebtn{display:block;margin:0 0 10px auto;background:transparent;color:var(--bx);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 13px/1.2 inherit;cursor:pointer}
 #stk .hidebtn[hidden]{display:none}
 #stk .valo{background:linear-gradient(135deg,#7a1c23,#5c1318);color:#fff;border-radius:14px;border-top:3px solid #b8913f;padding:10px 14px;margin:0 0 12px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -1383,10 +1410,11 @@ function cb(n){n=Math.max(0,n|0);var c=Math.floor(n/6),b=n%6;var s=[];if(c)s.pus
 function num(v){var n=Number(v);return isFinite(n)?n:0}
 function eur(n){return n.toLocaleString('fr-BE',{style:'currency',currency:'EUR'})}
 function vinById(id){for(var i=0;i<vins.length;i++)if(vins[i].id===id)return vins[i];return null}
+function vA(){return vins.filter(function(v){return v.actif!==false||stockOf(v.id)>0||degOf(v.id)>0})}
 function degOf(id){var s=0;degs.forEach(function(m){if(m.vin!==id)return;s+=m.type==='entree'?num(m.qte):-num(m.qte)});return s}
 function renderDeg(){
   var L=$('degList');L.textContent='';var t=0;
-  vins.forEach(function(v){var n=degOf(v.id);t+=n;var r=el('div',{class:'dr'});var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';var nm=el('span',{class:'dn'});nm.appendChild(d);nm.appendChild(document.createTextNode(v.nom||''));r.appendChild(nm);r.appendChild(el('b',{class:'dq'+(n<=0?' z':'')},String(n)));var b1=el('button',{type:'button',class:'dbtn',title:'Entrée'},'＋');var b2=el('button',{type:'button',class:'dbtn',title:'Bouteille ouverte'},'🍾');b1.addEventListener('click',function(){openDeg('entree',v.id)});b2.addEventListener('click',function(){openDeg('ouverte',v.id)});b1.hidden=b2.hidden=!canWrite;r.appendChild(b1);r.appendChild(b2);L.appendChild(r)});
+  vA().forEach(function(v){var n=degOf(v.id);t+=n;var r=el('div',{class:'dr'});var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';var nm=el('span',{class:'dn'});nm.appendChild(d);nm.appendChild(document.createTextNode(v.nom||''));r.appendChild(nm);r.appendChild(el('b',{class:'dq'+(n<=0?' z':'')},String(n)));var b1=el('button',{type:'button',class:'dbtn',title:'Entrée'},'＋');var b2=el('button',{type:'button',class:'dbtn',title:'Bouteille ouverte'},'🍾');b1.addEventListener('click',function(){openDeg('entree',v.id)});b2.addEventListener('click',function(){openDeg('ouverte',v.id)});b1.hidden=b2.hidden=!canWrite;r.appendChild(b1);r.appendChild(b2);L.appendChild(r)});
   $('degTot').textContent=t+' bouteille'+(t>1?'s':'');
   var X=$('degLast');X.textContent='';var last=degs.slice().sort(function(a,b){return(String(b.date)+String(b.cree)).localeCompare(String(a.date)+String(a.cree))}).slice(0,5);
   if(last.length){X.appendChild(el('div',{class:'dl-h'},'Derniers mouvements'))}
@@ -1394,8 +1422,13 @@ function renderDeg(){
   var g=$('degBilan');g.textContent='';var e=0,o=0;degs.forEach(function(m){if(m.type==='entree')e+=num(m.qte);else o+=num(m.qte)});
   if(degs.length){g.appendChild(el('h3',null,'🥂 Dégustation'));var row=el('div',{class:'dgrid'});[['Reçues',e],['Ouvertes',o],['Restant',e-o]].forEach(function(a){var c=el('div');c.appendChild(el('b',null,String(a[1])));c.appendChild(el('small',null,a[0]));row.appendChild(c)});g.appendChild(row)}
 }
+function recTot(){var t=0;document.querySelectorAll('#stk-rList .rr').forEach(function(r){t+=num(r.querySelector('.rc').value)*6+num(r.querySelector('.rb').value)});$('rTot').textContent=t?('Total : '+t+' bouteilles ('+cb(t)+')'):'';return t}
+function openRec(){if(!canWrite||!sb)return;var L=$('rList');L.textContent='';
+  vA().forEach(function(v){var r=el('div',{class:'rr'});r.dataset.vin=v.id;var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';var nm=el('span',{class:'rn'});nm.appendChild(d);nm.appendChild(document.createTextNode(v.nom||''));r.appendChild(nm);
+    [['rc','cartons'],['rb','bouteilles']].forEach(function(a){var w=el('label',{class:'rf'});var i=el('input',{type:'number',min:'0',step:'1',inputmode:'numeric',value:'0',class:a[0]});i.addEventListener('input',recTot);i.addEventListener('focus',function(){i.select()});w.appendChild(i);w.appendChild(el('small',null,a[1]));r.appendChild(w)});L.appendChild(r)});
+  $('rDate').value=today();$('rErr').textContent='';recTot();$('dRec').showModal()}
 function openDeg(type,vin){
-  if(!canWrite||!sb)return;var sel=$('gVin');sel.textContent='';vins.forEach(function(v){var o=el('option',{value:v.id},v.nom||'');sel.appendChild(o)});
+  if(!canWrite||!sb)return;var sel=$('gVin');sel.textContent='';vA().forEach(function(v){var o=el('option',{value:v.id},v.nom||'');sel.appendChild(o)});
   $('gType').value=type||'entree';if(vin)sel.value=vin;$('gQ').value='1';$('gDate').value=today();$('gNote').value='';$('gErr').textContent='';$('dDeg').showModal();
 }
 function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=num(m.qte);s+=m.type==='entree'?q:-q});return s}
@@ -1403,7 +1436,7 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
 function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button,#stk-bnav button[data-v]').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);var e=document.getElementById('stk');if(e)e.scrollIntoView({block:'start'})})});$('bplus').addEventListener('click',function(){openMv(null)});$('gCancel').addEventListener('click',function(){$('dDeg').close()});$('fDeg').addEventListener('submit',function(e){e.preventDefault();var q=Math.floor(num($('gQ').value));if(q<1){$('gErr').textContent='Indiquez au moins 1 bouteille.';return}if(!$('gVin').value){$('gErr').textContent='Choisissez un vin.';return}if($('gType').value==='ouverte'&&q>degOf($('gVin').value)){$('gErr').textContent='Stock dégustation insuffisant pour ce vin ('+degOf($('gVin').value)+' en stock).';return}$('gSave').disabled=true;sb.from('degustations').insert({date:$('gDate').value,vin:$('gVin').value,type:$('gType').value,qte:q,note:$('gNote').value||null}).then(chk).then(reload).then(function(){$('dDeg').close();toast('Dégustation enregistrée')},function(er){$('gErr').textContent=writeErr(er)}).then(function(){$('gSave').disabled=false})});$('hide').addEventListener('click',function(){var h=false;try{h=localStorage.getItem('stkHide')==='1';localStorage.setItem('stkHide',h?'0':'1')}catch(e){}renderStock()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);var e=document.getElementById('stk');if(e)e.scrollIntoView({block:'start'})})});$('bplus').addEventListener('click',function(){openMv(null)});$('recBtn').addEventListener('click',openRec);$('rCancel').addEventListener('click',function(){$('dRec').close()});$('fRec').addEventListener('submit',function(e){e.preventDefault();var rows=[];document.querySelectorAll('#stk-rList .rr').forEach(function(r){var q=Math.floor(num(r.querySelector('.rc').value))*6+Math.floor(num(r.querySelector('.rb').value));if(q>0)rows.push({date:$('rDate').value,vin:r.dataset.vin,type:'entree',qte:q,client:$('rLieu').value.trim()||null})});if(!rows.length){$('rErr').textContent='Aucune quantité saisie.';return}$('rSave').disabled=true;sb.from('mouvements').insert(rows).then(chk).then(reload).then(function(){$('dRec').close();toast('Réception enregistrée ('+rows.length+' vin'+(rows.length>1?'s':'')+')')},function(er){$('rErr').textContent=writeErr(er)}).then(function(){$('rSave').disabled=false})});$('gCancel').addEventListener('click',function(){$('dDeg').close()});$('fDeg').addEventListener('submit',function(e){e.preventDefault();var q=Math.floor(num($('gQ').value));if(q<1){$('gErr').textContent='Indiquez au moins 1 bouteille.';return}if(!$('gVin').value){$('gErr').textContent='Choisissez un vin.';return}if($('gType').value==='ouverte'&&q>degOf($('gVin').value)){$('gErr').textContent='Stock dégustation insuffisant pour ce vin ('+degOf($('gVin').value)+' en stock).';return}$('gSave').disabled=true;sb.from('degustations').insert({date:$('gDate').value,vin:$('gVin').value,type:$('gType').value,qte:q,note:$('gNote').value||null}).then(chk).then(reload).then(function(){$('dDeg').close();toast('Dégustation enregistrée')},function(er){$('gErr').textContent=writeErr(er)}).then(function(){$('gSave').disabled=false})});$('hide').addEventListener('click',function(){var h=false;try{h=localStorage.getItem('stkHide')==='1';localStorage.setItem('stkHide',h?'0':'1')}catch(e){}renderStock()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
@@ -1413,11 +1446,11 @@ function render(){
 }
 var firstAnim=true;
 function renderStock(){
-  var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1,vp=0,vr=0,low=0;vins.forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
+  var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1,vp=0,vr=0,low=0;vA().forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
   if(!vins.length){g.appendChild(el('div',{class:'empty'},'Aucun vin pour l’instant. Ajoutez-en dans « Vins & réglages ».'));$('tot').textContent='';return}
-  var nEmpty=vins.filter(function(v){return stockOf(v.id)<=0}).length,hideE=false;try{hideE=localStorage.getItem('stkHide')==='1'}catch(e){}
+  var nEmpty=vA().filter(function(v){return stockOf(v.id)<=0}).length,hideE=false;try{hideE=localStorage.getItem('stkHide')==='1'}catch(e){}
   var hb=$('hide');hb.hidden=!nEmpty;hb.textContent=hideE?'Afficher les '+nEmpty+' vin'+(nEmpty>1?'s':'')+' épuisé'+(nEmpty>1?'s':''):'Masquer les '+nEmpty+' vin'+(nEmpty>1?'s':'')+' épuisé'+(nEmpty>1?'s':'');
-  vins.slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
+  vA().slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
     var s=stockOf(v.id);tot+=Math.max(0,s);vp+=Math.max(0,s)*num(v.prixPart);vr+=Math.max(0,s)*num(v.prixPro);if(v.seuil!=null&&v.seuil!==''&&s<num(v.seuil))low++;
     if(hideE&&s<=0)return;
     var c=el('div',{class:'card'});c.style.setProperty('--c',COUL[v.couleur]||'#701a20');if(firstAnim){c.classList.add('anim');c.style.animationDelay=(idx*60)+'ms'}idx++;
@@ -1437,17 +1470,18 @@ function renderStock(){
     if(num(v.prixPart)>0&&s>0)mini.appendChild(el('span',null,'Valeur : '+eur(s*num(v.prixPart))));
     c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));var ab=el('button',{class:'addmv',type:'button'},'＋ Ajouter ou vendre');ab.addEventListener('click',function(e){e.stopPropagation();openMv(null,v.id)});ab.hidden=!canWrite;c.appendChild(ab);c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ouvrir()}});g.appendChild(c);
   });
-  var hasP=vins.some(function(v){return num(v.prixPart)>0||num(v.prixPro)>0});var vl=$('valo');vl.hidden=!hasP;if(hasP)vl.textContent='Stock valorisé : '+eur(vp)+' TTC (particuliers) · '+eur(vr)+' HT (pros)';var al=$('alert');al.hidden=!low;if(low)al.textContent='⚠ '+low+' vin'+(low>1?'s':'')+' sous le seuil d’alerte';firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
+  var hasP=vA().some(function(v){return num(v.prixPart)>0||num(v.prixPro)>0});var vl=$('valo');vl.hidden=!hasP;if(hasP)vl.textContent='Stock valorisé : '+eur(vp)+' TTC (particuliers) · '+eur(vr)+' HT (pros)';var al=$('alert');al.hidden=!low;if(low)al.textContent='⚠ '+low+' vin'+(low>1?'s':'')+' sous le seuil d’alerte';firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
 }
 function fillSel(sel,opts,first){var cur=sel.value;sel.textContent='';if(first)sel.appendChild(el('option',{value:''},first));opts.forEach(function(o){sel.appendChild(el('option',{value:o[0]},o[1]))});sel.value=cur;if(sel.value!==cur)sel.value=''}
 function renderFilters(){
-  fillSel($('fVin'),vins.map(function(v){return[v.id,v.nom]}),'Tous les vins');
+  fillSel($('fVin'),vA().map(function(v){return[v.id,v.nom]}),'Tous les vins');
   var ms={};mvs.forEach(function(m){if(m.date)ms[mois(m.date)]=1});var ml=Object.keys(ms).sort().reverse().map(function(m){return[m,moisL(m)]});
   fillSel($('fMois'),ml,'Tous les mois');fillSel($('bMois'),ml,'Depuis le début');
 }
 function renderMv(){
   var b=$('mvBody');b.textContent='';var ft=$('fType').value,fv=$('fVin').value,fm=$('fMois').value;
-  var list=mvs.filter(function(m){return(!ft||m.type===ft)&&(!fv||m.vin===fv)&&(!fm||mois(m.date)===fm)});
+  var fp=$('fPer').value,fq=($('fQ').value||'').trim().toLowerCase(),lim='';if(fp==='7'||fp==='30'){var dd=new Date();dd.setDate(dd.getDate()-Number(fp));lim=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0')}
+  var list=mvs.filter(function(m){if(ft&&m.type!==ft)return false;if(fv&&m.vin!==fv)return false;if(fm&&mois(m.date)!==fm)return false;if(lim&&String(m.date)<lim)return false;if(fp==='mois'&&mois(m.date)!==mois(today()))return false;if(fq){var vv=vinById(m.vin);var h=((m.client||'')+' '+(m.note||'')+' '+(vv?vv.nom:'')).toLowerCase();if(h.indexOf(fq)<0)return false}return true});
   list.sort(function(a,b){return(String(b.date)+String(b.cree)).localeCompare(String(a.date)+String(a.cree))});
   if(!list.length){var tr=el('tr');var td=el('td',{colspan:'6',class:'empty'},mvs.length?'Aucun mouvement pour ce filtre.':'Aucun mouvement enregistré. Commencez par une « Entrée de stock ».');tr.appendChild(td);b.appendChild(tr);return}
   list.forEach(function(m){
@@ -1463,9 +1497,9 @@ function renderMv(){
 }
 function renderBilan(){
   var b=$('bBody'),f=$('bFoot');b.textContent='';f.textContent='';var bm=$('bMois').value;
-  var anyPrice=vins.some(function(v){return num(v.prixPart)>0});$('thCa').hidden=!anyPrice;
+  var anyPrice=vA().some(function(v){return num(v.prixPart)>0});$('thCa').hidden=!anyPrice;
   var T={e:0,v:0,d:0,o:0,ca:0};
-  vins.slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
+  vA().slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
     var r={e:0,v:0,d:0,o:0};mvs.forEach(function(m){if(m.vin!==v.id||(bm&&mois(m.date)!==bm))return;var q=num(m.qte);if(m.type==='entree')r.e+=q;else if(m.type==='vente')r.v+=q;else if(m.type==='degustation')r.d+=q;else r.o+=q});
     var ca=r.v*num(v.prixPart);
     var tr=el('tr');tr.appendChild(el('td',null,v.nom));['e','v','d','o'].forEach(function(k){tr.appendChild(el('td',{class:'n'},String(r[k])));T[k]+=r[k]});
@@ -1476,7 +1510,7 @@ function renderBilan(){
 function renderVins(){
   var b=$('vinBody');b.textContent='';$('addVin').hidden=!canWrite;
   vins.forEach(function(v){
-    var tr=el('tr');var td=el('td');var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';td.appendChild(d);td.appendChild(document.createTextNode(v.nom||''));td.appendChild(el('div',{class:'hint'},v.appellation||''));tr.appendChild(td);
+    var tr=el('tr');var td=el('td');var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';td.appendChild(d);td.appendChild(document.createTextNode(v.nom||''));td.appendChild(el('div',{class:'hint'},(v.appellation||'')+(v.actif===false?' · masqué':'')));tr.appendChild(td);
     tr.appendChild(el('td',{class:'n'},v.seuil!=null&&v.seuil!==''?String(v.seuil):'—'));
     tr.appendChild(el('td',{class:'n'},num(v.prixPart)>0?eur(num(v.prixPart)):'—'));
     tr.appendChild(el('td',{class:'n'},num(v.prixPro)>0?eur(num(v.prixPro)):'—'));
@@ -1484,7 +1518,7 @@ function renderVins(){
     b.appendChild(tr);
   });
 }
-['fType','fVin','fMois'].forEach(function(id){$(id).addEventListener('change',renderMv)});
+['fType','fVin','fMois','fPer'].forEach(function(id){$(id).addEventListener('change',renderMv)});$('fQ').addEventListener('input',renderMv);
 $('bMois').addEventListener('change',renderBilan);
 
 /* ---------- confirm dialog ---------- */
@@ -1499,10 +1533,10 @@ function updTot(){var q=num($('mC').value)*6+num($('mB').value);var v=vinById($(
 document.querySelectorAll('#stk-typeBtns button').forEach(function(b){b.addEventListener('click',updTot)});
 function openMv(m,pre){
   if(!vins.length){toast('Ajoutez d’abord un vin');return}
-  curMv=m||null;fillSel($('mVin'),vins.map(function(v){return[v.id,v.nom]}));
+  curMv=m||null;fillSel($('mVin'),vA().map(function(v){return[v.id,v.nom]}));
   $('dMvT').textContent=m?'Modifier le mouvement':'Nouveau mouvement';
   setType(m?m.type:'vente');
-  $('mVin').value=m?m.vin:((pre&&vinById(pre))?pre:((!$('v-mouvements').hidden&&$('fVin').value&&vinById($('fVin').value))?$('fVin').value:vins[0].id));
+  $('mVin').value=m?m.vin:((pre&&vinById(pre))?pre:((!$('v-mouvements').hidden&&$('fVin').value&&vinById($('fVin').value))?$('fVin').value:vA()[0].id));
   var q=m?num(m.qte):0;$('mC').value=m?Math.floor(q/6):0;$('mB').value=m?q%6:0;
   $('mDate').value=m?m.date:today();$('mCli').value=m?(m.client||''):'';$('mNote').value=m?(m.note||''):'';
   $('mErr').textContent='';$('mDel').hidden=!m;updTot();$('dMv').showModal();
@@ -1522,19 +1556,19 @@ $('mDel').addEventListener('click',function(){if(!curMv)return;var m=curMv;$('dM
 
 /* ---------- vin dialog ---------- */
 var curVin=null;
-function openVin(v){curVin=v||null;$('dVinT').textContent=v?'Modifier le vin':'Nouveau vin';$('vNom').value=v?v.nom||'':'';$('vAp').value=v?v.appellation||'':'';$('vCoul').value=v?v.couleur||'rouge':'rouge';$('vSeuil').value=v&&v.seuil!=null?v.seuil:'';$('vPp').value=v&&v.prixPart!=null?v.prixPart:'';$('vPr').value=v&&v.prixPro!=null?v.prixPro:'';$('vErr').textContent='';$('vDel').hidden=!v;$('dVin').showModal()}
+function openVin(v){curVin=v||null;$('dVinT').textContent=v?'Modifier le vin':'Nouveau vin';$('vNom').value=v?v.nom||'':'';$('vAp').value=v?v.appellation||'':'';$('vCoul').value=v?v.couleur||'rouge':'rouge';$('vSeuil').value=v&&v.seuil!=null?v.seuil:'';$('vPp').value=v&&v.prixPart!=null?v.prixPart:'';$('vPr').value=v&&v.prixPro!=null?v.prixPro:'';$('vAct').checked=v?v.actif!==false:true;$('vErr').textContent='';$('vDel').hidden=!v;$('dVin').showModal()}
 $('addVin').addEventListener('click',function(){openVin(null)});
 $('vCancel').addEventListener('click',function(){$('dVin').close()});
 function optNum(id){var x=$(id).value;return x===''?null:num(x)}
 $('fVinF').addEventListener('submit',function(e){
   e.preventDefault();var nom=$('vNom').value.trim();if(!nom){$('vErr').textContent='Le nom est obligatoire.';return}
-  var body={nom:nom,appellation:$('vAp').value.trim(),couleur:$('vCoul').value,seuil:optNum('vSeuil'),prixPart:optNum('vPp'),prixPro:optNum('vPr'),ordre:curVin?num(curVin.ordre):(vins.reduce(function(a,v){return Math.max(a,num(v.ordre))},0)+1)};
+  var body={nom:nom,appellation:$('vAp').value.trim(),couleur:$('vCoul').value,seuil:optNum('vSeuil'),prixPart:optNum('vPp'),prixPro:optNum('vPr'),actif:$('vAct').checked,ordre:curVin?num(curVin.ordre):(vins.reduce(function(a,v){return Math.max(a,num(v.ordre))},0)+1)};
   saveVin(body,curVin?curVin.id:null).then(function(){$('dVin').close();toast('Vin enregistré')},function(er){$('vErr').textContent=writeErr(er)});
 });
 $('vDel').addEventListener('click',function(){if(!curVin)return;var v=curVin;var n=mvs.filter(function(m){return m.vin===v.id}).length;if(n){$('vErr').textContent='Impossible de supprimer : ce vin a '+n+' mouvement(s) dans l’historique.';return}$('dVin').close();confirmBox('Supprimer « '+v.nom+' » ?').then(function(ok){if(!ok)return;delVin(v.id).then(function(){toast('Vin supprimé')},function(er){toast(writeErr(er))})})});
 
 function writeErr(er){var c=er&&er.code;if(c==='42501'||c==='PGRST301'){return 'Votre compte n’est pas autorisé à modifier le stock.'}if(c==='23503')return 'Ce vin est utilisé par des mouvements.';return 'Enregistrement impossible pour le moment, réessayez.'}
-function applyWrite(){renderDeg();$('bplus').disabled=!canWrite||!sb;$('fab').disabled=!canWrite||!sb;$('fab').hidden=!canWrite;render()}
+function applyWrite(){$('recBtn').hidden=!canWrite||!sb;renderDeg();$('bplus').disabled=!canWrite||!sb;$('fab').disabled=!canWrite||!sb;$('fab').hidden=!canWrite;render()}
 
 /* ---------- export CSV (sans service externe) ---------- */
 function csv(rows){return '﻿'+rows.map(function(r){return r.map(function(c){c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
@@ -1554,7 +1588,7 @@ $('exportBtn2').addEventListener('click',function(){
 function setStatus(t,err){var s=$('status');if(!t){s.hidden=true;return}s.hidden=false;s.textContent=t;s.classList.toggle('err',!!err)}
 function chk(r){return r&&r.error?Promise.reject(r.error):r}
 function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'vin'}
-function vinFromRow(r){return {id:r.id,nom:r.nom,appellation:r.appellation,couleur:r.couleur,ordre:r.ordre,seuil:r.seuil,prixPart:r.prix_part==null?null:Number(r.prix_part),prixPro:r.prix_pro==null?null:Number(r.prix_pro)}}
+function vinFromRow(r){return {id:r.id,nom:r.nom,appellation:r.appellation,couleur:r.couleur,ordre:r.ordre,seuil:r.seuil,prixPart:r.prix_part==null?null:Number(r.prix_part),prixPro:r.prix_pro==null?null:Number(r.prix_pro),actif:r.actif!==false}}
 var busy=false,again=false;
 function reload(){
   if(!sb)return Promise.resolve();
@@ -1568,7 +1602,7 @@ function reload(){
 }
 function saveMv(body,id){var row={date:body.date,vin:body.vin,type:body.type,qte:body.qte,client:body.client||null,note:body.note||null,modifie:new Date().toISOString()};return(id?sb.from('mouvements').update(row).eq('id',id):sb.from('mouvements').insert(row)).then(chk).then(reload)}
 function delMv(id){return sb.from('mouvements').delete().eq('id',id).then(chk).then(reload)}
-function saveVin(b,id){var row={nom:b.nom,appellation:b.appellation||null,couleur:b.couleur,ordre:b.ordre,seuil:b.seuil,prix_part:b.prixPart,prix_pro:b.prixPro};
+function saveVin(b,id){var row={nom:b.nom,appellation:b.appellation||null,couleur:b.couleur,ordre:b.ordre,seuil:b.seuil,prix_part:b.prixPart,prix_pro:b.prixPro,actif:b.actif!==false};
   if(id)return sb.from('vins').update(row).eq('id',id).then(chk).then(reload);
   row.id=slug(b.nom)+'-'+Math.random().toString(36).slice(2,6);return sb.from('vins').insert(row).then(chk).then(reload)}
 function delVin(id){return sb.from('vins').delete().eq('id',id).then(chk).then(reload)}
