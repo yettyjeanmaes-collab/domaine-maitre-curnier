@@ -1129,7 +1129,8 @@ nav.subtabs a::after{display:none!important}
 #stk-v-mouvements td:nth-child(6){grid-column:2;grid-row:3;justify-self:end}
 }
 
-#stk dialog{max-height:94dvh;display:flex;flex-direction:column}
+#stk dialog{max-height:94dvh;flex-direction:column}
+#stk dialog:not([open]){display:none}
 #stk dialog[open]{display:flex}
 #stk dialog form{display:flex;flex-direction:column;min-height:0;flex:1}
 #stk .db{max-height:none;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
