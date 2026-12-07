@@ -1465,7 +1465,7 @@ function renderBilan(){
   var b=$('bBody'),f=$('bFoot');b.textContent='';f.textContent='';var bm=$('bMois').value;
   var anyPrice=vins.some(function(v){return num(v.prixPart)>0});$('thCa').hidden=!anyPrice;
   var T={e:0,v:0,d:0,o:0,ca:0};
-  vins.forEach(function(v){
+  vins.slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
     var r={e:0,v:0,d:0,o:0};mvs.forEach(function(m){if(m.vin!==v.id||(bm&&mois(m.date)!==bm))return;var q=num(m.qte);if(m.type==='entree')r.e+=q;else if(m.type==='vente')r.v+=q;else if(m.type==='degustation')r.d+=q;else r.o+=q});
     var ca=r.v*num(v.prixPart);
     var tr=el('tr');tr.appendChild(el('td',null,v.nom));['e','v','d','o'].forEach(function(k){tr.appendChild(el('td',{class:'n'},String(r[k])));T[k]+=r[k]});
