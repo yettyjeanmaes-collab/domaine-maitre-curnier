@@ -564,7 +564,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
 
   <section id="stk-v-stock">
     <div class="row-h"><h2>Stock restant</h2><span id="stk-tot" class="hint"></span></div>
-    <div id="stk-valo" class="valo" hidden></div><div id="stk-alert" class="alerte" hidden></div>
+    <button type="button" id="stk-hide" class="hidebtn" hidden></button><div id="stk-valo" class="valo" hidden></div><div id="stk-alert" class="alerte" hidden></div>
     <div id="stk-stockGrid" class="grid"></div>
   </section>
 
@@ -1161,6 +1161,8 @@ nav.subtabs a::after{display:none!important}
 #stk .card .addmv{display:block;width:100%;margin-top:10px;background:#fff;color:#701a20;border:1px solid #701a20;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;box-shadow:none}
 #stk .card .addmv:hover{background:#701a20;color:#fff}
 
+#stk .hidebtn{display:block;margin:0 0 10px auto;background:transparent;color:var(--bx);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 13px/1.2 inherit;cursor:pointer}
+#stk .hidebtn[hidden]{display:none}
 #stk .valo{background:linear-gradient(135deg,#7a1c23,#5c1318);color:#fff;border-radius:14px;border-top:3px solid #b8913f;padding:10px 14px;margin:0 0 12px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #stk .alerte{background:#3a2a10;border:1px solid #7a5a20;color:#f0d49a;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px}
 #stk-bnav{display:none}
@@ -1338,7 +1340,7 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
 function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button,#stk-bnav button[data-v]').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);scrollTo({top:0})})});$('bplus').addEventListener('click',function(){openMv(null)});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);scrollTo({top:0})})});$('bplus').addEventListener('click',function(){openMv(null)});$('hide').addEventListener('click',function(){var h=false;try{h=localStorage.getItem('stkHide')==='1';localStorage.setItem('stkHide',h?'0':'1')}catch(e){}renderStock()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
@@ -1350,8 +1352,11 @@ var firstAnim=true;
 function renderStock(){
   var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1,vp=0,vr=0,low=0;vins.forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
   if(!vins.length){g.appendChild(el('div',{class:'empty'},'Aucun vin pour l’instant. Ajoutez-en dans « Vins & réglages ».'));$('tot').textContent='';return}
-  vins.forEach(function(v){
+  var nEmpty=vins.filter(function(v){return stockOf(v.id)<=0}).length,hideE=false;try{hideE=localStorage.getItem('stkHide')==='1'}catch(e){}
+  var hb=$('hide');hb.hidden=!nEmpty;hb.textContent=hideE?'Afficher les '+nEmpty+' vin'+(nEmpty>1?'s':'')+' épuisé'+(nEmpty>1?'s':''):'Masquer les '+nEmpty+' vin'+(nEmpty>1?'s':'')+' épuisé'+(nEmpty>1?'s':'');
+  vins.slice().sort(function(a,b){return (stockOf(b.id)>0)-(stockOf(a.id)>0)}).forEach(function(v){
     var s=stockOf(v.id);tot+=Math.max(0,s);vp+=Math.max(0,s)*num(v.prixPart);vr+=Math.max(0,s)*num(v.prixPro);if(v.seuil!=null&&v.seuil!==''&&s<num(v.seuil))low++;
+    if(hideE&&s<=0)return;
     var c=el('div',{class:'card'});c.style.setProperty('--c',COUL[v.couleur]||'#701a20');if(firstAnim){c.classList.add('anim');c.style.animationDelay=(idx*60)+'ms'}idx++;
     var h=el('h3');var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';h.appendChild(d);h.appendChild(document.createTextNode(v.nom||''));c.appendChild(h);
     c.appendChild(el('div',{class:'ap'},v.appellation||''));
