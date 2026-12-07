@@ -973,7 +973,8 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
     if(sub){['documents','cours','vinplat','stock'].forEach(function(x){document.getElementById('sub-'+x).hidden=x!==sub});document.querySelectorAll('.subtabs a').forEach(function(a){if(a.dataset.sub===sub)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
     views.forEach(function(v){document.getElementById('v-'+v).hidden=v!==h});
     document.querySelectorAll('.tabs:not(.subtabs) a').forEach(function(a){if(a.dataset.v===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-  window.addEventListener('hashchange',show);show();
+  function toStk(){var e=document.getElementById('stk');if(e)requestAnimationFrame(function(){e.scrollIntoView({block:'start'})})}
+  window.addEventListener('hashchange',function(){show();if(location.hash==='#stock')toStk()});show();if(location.hash==='#stock')setTimeout(toStk,50);
 })();
 </script>
 
@@ -1250,6 +1251,7 @@ body:has(#sub-stock:not([hidden])){padding-bottom:84px}
 #stk #stk-v-bilan .ghost{width:100%;margin-bottom:8px}
 }
 .mc-outbar{display:none}
+#stk{scroll-margin-top:62px}
 @media (max-width:640px){
   .docs-head>span{display:none}
   .mc-outbar{display:flex;justify-content:center;margin:26px 0 8px}
@@ -1401,7 +1403,7 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
 function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button,#stk-bnav button[data-v]').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);scrollTo({top:0})})});$('bplus').addEventListener('click',function(){openMv(null)});$('gCancel').addEventListener('click',function(){$('dDeg').close()});$('fDeg').addEventListener('submit',function(e){e.preventDefault();var q=Math.floor(num($('gQ').value));if(q<1){$('gErr').textContent='Indiquez au moins 1 bouteille.';return}if(!$('gVin').value){$('gErr').textContent='Choisissez un vin.';return}if($('gType').value==='ouverte'&&q>degOf($('gVin').value)){$('gErr').textContent='Stock dégustation insuffisant pour ce vin ('+degOf($('gVin').value)+' en stock).';return}$('gSave').disabled=true;sb.from('degustations').insert({date:$('gDate').value,vin:$('gVin').value,type:$('gType').value,qte:q,note:$('gNote').value||null}).then(chk).then(reload).then(function(){$('dDeg').close();toast('Dégustation enregistrée')},function(er){$('gErr').textContent=writeErr(er)}).then(function(){$('gSave').disabled=false})});$('hide').addEventListener('click',function(){var h=false;try{h=localStorage.getItem('stkHide')==='1';localStorage.setItem('stkHide',h?'0':'1')}catch(e){}renderStock()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('allVins').addEventListener('click',function(){$('fVin').value='';$('fType').value='';$('fMois').value='';renderMv()});document.querySelectorAll('#stk-bnav button[data-v]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v);var e=document.getElementById('stk');if(e)e.scrollIntoView({block:'start'})})});$('bplus').addEventListener('click',function(){openMv(null)});$('gCancel').addEventListener('click',function(){$('dDeg').close()});$('fDeg').addEventListener('submit',function(e){e.preventDefault();var q=Math.floor(num($('gQ').value));if(q<1){$('gErr').textContent='Indiquez au moins 1 bouteille.';return}if(!$('gVin').value){$('gErr').textContent='Choisissez un vin.';return}if($('gType').value==='ouverte'&&q>degOf($('gVin').value)){$('gErr').textContent='Stock dégustation insuffisant pour ce vin ('+degOf($('gVin').value)+' en stock).';return}$('gSave').disabled=true;sb.from('degustations').insert({date:$('gDate').value,vin:$('gVin').value,type:$('gType').value,qte:q,note:$('gNote').value||null}).then(chk).then(reload).then(function(){$('dDeg').close();toast('Dégustation enregistrée')},function(er){$('gErr').textContent=writeErr(er)}).then(function(){$('gSave').disabled=false})});$('hide').addEventListener('click',function(){var h=false;try{h=localStorage.getItem('stkHide')==='1';localStorage.setItem('stkHide',h?'0':'1')}catch(e){}renderStock()});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
