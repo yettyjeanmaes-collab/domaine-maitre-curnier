@@ -591,7 +591,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </section>
 
 
-<button id="stk-fab" class="fab" disabled>＋ Enregistrer une vente ou une dégustation</button>
+<button id="stk-fab" class="fab" disabled>＋ <span class="fl">Enregistrer une vente ou une dégustation</span><span class="fs">Vente / dégustation</span></button>
 <div id="stk-toast" class="toast"></div>
 
 <dialog id="stk-dMv">
@@ -1105,6 +1105,29 @@ nav.subtabs a::after{display:none!important}
 .bon .actions button[data-print]{background:var(--wine);color:var(--bg);border-color:var(--wine);border-radius:12px;padding:11px 20px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .bon .actions button[data-reset]{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline}
 @media print{.bon input,.bon select,.bon textarea{background:var(--bg);border-radius:4px;padding:6px 8px;font-size:14px;box-shadow:none}.bon input[type=date].empty{background-image:none}.bon fieldset{border-radius:6px;border-top:1px solid var(--line);box-shadow:none;padding:12px 14px 14px}.bon label{font-size:12px}.bon legend{font-size:12px}}
+
+#stk .fab .fs{display:none}
+#stk{padding-bottom:84px}
+@media (max-width:640px){
+#stk .fab{max-width:none;white-space:nowrap;font-size:15px;padding:12px 18px}
+#stk .fab .fl{display:none}#stk .fab .fs{display:inline}
+#stk .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#stk .filters select{width:100%;font-size:15px;padding:9px 10px}
+#stk-fVin{grid-column:1/-1}
+#stk-v-mouvements .scroll{overflow:visible}
+#stk-v-mouvements table{min-width:0;display:block;border-radius:14px}
+#stk-v-mouvements thead{display:none}
+#stk-v-mouvements tbody{display:block}
+#stk-v-mouvements tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#stk-v-mouvements td{display:block;border:0;padding:2px 0;background:transparent}
+#stk-v-mouvements td:nth-child(1){grid-column:1;grid-row:1;font-size:13px;color:var(--mut)}
+#stk-v-mouvements td:nth-child(2){grid-column:1;grid-row:2;font-weight:700;font-size:16px}
+#stk-v-mouvements td:nth-child(3){grid-column:2;grid-row:1;justify-self:end}
+#stk-v-mouvements td:nth-child(4){grid-column:2;grid-row:2;justify-self:end;font-weight:700;font-size:18px}
+#stk-v-mouvements td:nth-child(5){grid-column:1;grid-row:3;font-size:13px;color:var(--mut)}
+#stk-v-mouvements td:nth-child(5):empty{display:none}
+#stk-v-mouvements td:nth-child(6){grid-column:2;grid-row:3;justify-self:end}
+}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
