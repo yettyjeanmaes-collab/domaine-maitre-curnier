@@ -1249,6 +1249,12 @@ body:has(#sub-stock:not([hidden])){padding-bottom:84px}
 #stk #stk-v-bilan tfoot tr>th:nth-child(n+2)::before{color:#f0d49a}
 #stk #stk-v-bilan .ghost{width:100%;margin-bottom:8px}
 }
+.mc-outbar{display:none}
+@media (max-width:640px){
+  .docs-head>span{display:none}
+  .mc-outbar{display:flex;justify-content:center;margin:26px 0 8px}
+  .mc-outbar .btn{min-width:60%}
+}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
@@ -1284,6 +1290,7 @@ document.getElementById('mc-forgot').addEventListener('click',async function(){
   say(r.error?r.error.message:'Un e-mail de réinitialisation vient d’être envoyé.',!!r.error)});
 sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){var np=prompt('Nouveau mot de passe (8 caractères minimum) :');if(np&&np.length>=8)sb.auth.updateUser({password:np}).then(function(r){alert(r.error?r.error.message:'Mot de passe modifié.')})}});
 document.getElementById('mc-out').addEventListener('click',async function(){await sb.auth.signOut();location.hash='#fiches';location.reload()});
+(function(){var w=document.createElement('div');w.className='mc-outbar';var b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='Se déconnecter';b.addEventListener('click',function(){document.getElementById('mc-out').click()});w.appendChild(b);document.getElementById('mc-private').appendChild(w)})();
 })();</script><style id="stk-css">
 #stk{
   font-family:var(--body);font-size:16px;color:var(--fg);
