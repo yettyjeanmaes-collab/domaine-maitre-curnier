@@ -553,9 +553,9 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
       <div class="docs" id="cours-grid"></div>
     </div>
     <div id="sub-stock" hidden><div id="stk">
-<div class="stk-head"><h2>Stock</h2></div>
+<div class="stk-head"><h2>Stock</h2><button type="button" id="stk-cfg" class="ghost sm">⚙ Réglages</button></div>
 <p class="hint" style="margin:0 0 10px">Ventes, dégustations et réassorts — partagé entre vous deux. Stock en cartons de 6.</p>
-<div class="stk-tabs"><button type="button" data-v="stock">Stock</button><button type="button" data-v="mouvements">Historique</button><button type="button" data-v="bilan">Bilan</button><button type="button" data-v="vins">Vins &amp; réglages</button></div>
+<div class="stk-tabs"><button type="button" data-v="stock">Stock</button><button type="button" data-v="mouvements">Historique</button><button type="button" data-v="bilan">Bilan</button></div>
 
   <div id="stk-status" class="note">Chargement des données…</div>
 
@@ -582,7 +582,7 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </section>
 
   <section id="stk-v-vins" hidden>
-    <div class="row-h"><h2>Vins &amp; réglages</h2><button id="stk-addVin" class="ghost sm">+ Ajouter un vin</button></div>
+    <div class="row-h"><h2>Vins &amp; réglages</h2><span><button type="button" id="stk-back" class="ghost sm">← Retour au stock</button> <button id="stk-addVin" class="ghost sm">+ Ajouter un vin</button></span></div>
     <div class="scroll"><table><thead><tr><th>Vin</th><th class="n">Alerte sous</th><th class="n">Prix part.</th><th class="n">Prix pro</th><th></th></tr></thead><tbody id="stk-vinBody"></tbody></table></div>
     <p class="hint">Le stock de départ laissé par le domaine se saisit avec « + Mouvement » → <b>Entrée de stock</b>. Les prix sont facultatifs.</p>
   </section>
@@ -1119,12 +1119,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .err-t{color:var(--bad);font-size:14px;margin-top:8px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .scroll{overflow-x:auto}
+tbody tr:nth-child(even) td{background:transparent}
+th{color:var(--bx)}
+td{color:var(--fg)}
+.stk-head h2,.row-h h2{color:var(--or2)}
+button.ghost{background:rgba(255,255,255,.92)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
   .fab{position:fixed;right:72px;bottom:calc(18px + env(safe-area-inset-bottom));padding:15px 22px;font-size:17px;border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid var(--or);z-index:5}
   .stk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:var(--bx)}
+  .stk-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:var(--or2)}
   .stk-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
   .stk-tabs button{background:var(--surf);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px;white-space:nowrap}
   .stk-tabs button.on{background:var(--bx);color:#fff;border-color:var(--bx)}
@@ -1159,7 +1164,7 @@ function stockOf(id){var s=0;mvs.forEach(function(m){if(m.vin!==id)return;var q=
 /* ---------- navigation interne ---------- */
 var VIEWS=['stock','mouvements','bilan','vins'];
 function go(h){if(VIEWS.indexOf(h)<0)h='stock';VIEWS.forEach(function(v){$('v-'+v).hidden=v!==h});document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)})}
-document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});go('stock');
+document.querySelectorAll('#stk .stk-tabs button').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.v)})});$('cfg').addEventListener('click',function(){go('vins')});$('back').addEventListener('click',function(){go('stock')});go('stock');
 
 /* ---------- rendering ---------- */
 function render(){
