@@ -1038,6 +1038,22 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <style>
 .login-f{display:grid;gap:12px;max-width:420px}
 .login-f .actions button:not(.btn){font-family:var(--sans)}
+
+.tabs a{transition:background .2s,color .2s;border-radius:8px 8px 0 0}.tabs a:hover{background:rgba(232,200,154,.09)}
+.bon-top h2::after,#stk .stk-head h2::after,#stk .row-h h2::after{content:"";display:block;width:64px;height:2px;margin-top:8px;background:linear-gradient(90deg,#b8913f,transparent)}
+.bon{border-top:3px solid #b8913f;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@media print{.bon{box-shadow:none}}
+#stk .card{--c:#701a20;background:linear-gradient(180deg,#fff,#fbf7f1);border-radius:16px;padding:16px 16px 14px 22px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#stk .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+#stk .card.click:hover{box-shadow:0 12px 26px rgba(0,0,0,.45)}
+#stk .card h3{font-size:20px;padding-right:96px}
+#stk .qty b{font-size:46px;line-height:1}
+#stk .badge{padding:4px 10px}
+#stk .jauge{height:6px;border-radius:6px;background:#eadfd2;margin:10px 0 2px;overflow:hidden}
+#stk .jauge i{display:block;height:100%;border-radius:6px;background:var(--c)}
+#stk .card.anim{animation:mcin .5s both}
+@keyframes mcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#stk .card.anim{animation:none}}
 </style><script src="supabase.js"></script>
 <script>(function(){
 var URL_SB='https://ufuswihxfcpxqvynejzr.supabase.co',KEY='sb_publishable_TDGuMQz1aLkPe-ffpZcORg_BGreOgQV';
@@ -1176,29 +1192,30 @@ function render(){
   vins.sort(function(a,b){return num(a.ordre)-num(b.ordre)});
   renderStock();renderFilters();renderMv();renderBilan();renderVins();
 }
+var firstAnim=true;
 function renderStock(){
-  var g=$('stockGrid');g.textContent='';var tot=0;
+  var g=$('stockGrid');g.textContent='';var tot=0,idx=0,maxS=1;vins.forEach(function(v){maxS=Math.max(maxS,stockOf(v.id))});
   if(!vins.length){g.appendChild(el('div',{class:'empty'},'Aucun vin pour l’instant. Ajoutez-en dans « Vins & réglages ».'));$('tot').textContent='';return}
   vins.forEach(function(v){
     var s=stockOf(v.id);tot+=Math.max(0,s);
-    var c=el('div',{class:'card'});
+    var c=el('div',{class:'card'});c.style.setProperty('--c',COUL[v.couleur]||'#701a20');if(firstAnim){c.classList.add('anim');c.style.animationDelay=(idx*60)+'ms'}idx++;
     var h=el('h3');var d=el('span',{class:'dot'});d.style.background=COUL[v.couleur]||'#999';h.appendChild(d);h.appendChild(document.createTextNode(v.nom||''));c.appendChild(h);
     c.appendChild(el('div',{class:'ap'},v.appellation||''));
     var hasIn=mvs.some(function(m){return m.vin===v.id});
     var seuil=v.seuil!=null&&v.seuil!==''?num(v.seuil):null;
     var b;
-    if(!hasIn)b=el('span',{class:'badge b-warn'},'À remplir');
-    else if(s<=0)b=el('span',{class:'badge b-bad'},'Épuisé');
-    else if(seuil!=null&&s<seuil)b=el('span',{class:'badge b-warn'},'Stock bas');
-    else b=el('span',{class:'badge b-ok'},'OK');
+    if(!hasIn)b=el('span',{class:'badge b-warn'},'⚠ À remplir');
+    else if(s<=0)b=el('span',{class:'badge b-bad'},'✕ Épuisé');
+    else if(seuil!=null&&s<seuil)b=el('span',{class:'badge b-warn'},'⚠ Stock bas');
+    else b=el('span',{class:'badge b-ok'},'✓ OK');
     c.appendChild(b);
-    var q=el('div',{class:'qty'});q.appendChild(el('b',null,String(s)));q.appendChild(el('small',null,'bouteilles · '+cb(s)));c.appendChild(q);
+    var q=el('div',{class:'qty'});q.appendChild(el('b',null,String(s)));q.appendChild(el('small',null,'bouteilles · '+cb(s)));c.appendChild(q);var jg=el('div',{class:'jauge'}),ji=el('i');ji.style.width=Math.max(0,Math.min(100,s/maxS*100))+'%';jg.appendChild(ji);c.appendChild(jg);
     var mini=el('div',{class:'mini'});var sv=0,sd=0;mvs.forEach(function(m){if(m.vin!==v.id)return;if(m.type==='vente')sv+=num(m.qte);if(m.type==='degustation')sd+=num(m.qte)});
     mini.appendChild(el('span',null,'Vendu : '+sv));mini.appendChild(el('span',null,'Dégusté : '+sd));
     if(num(v.prixPart)>0&&s>0)mini.appendChild(el('span',null,'Valeur : '+eur(s*num(v.prixPart))));
     c.appendChild(mini);c.appendChild(el('div',{class:'more'},'Voir les mouvements ›'));c.classList.add('click');c.tabIndex=0;c.setAttribute('role','button');var ouvrir=function(){$('fVin').value=v.id;$('fType').value='';$('fMois').value='';go('mouvements');renderMv()};c.addEventListener('click',ouvrir);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir()}});g.appendChild(c);
   });
-  $('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
+  firstAnim=false;$('tot').textContent='Total : '+tot+' bouteilles ('+cb(tot)+')';
 }
 function fillSel(sel,opts,first){var cur=sel.value;sel.textContent='';if(first)sel.appendChild(el('option',{value:''},first));opts.forEach(function(o){sel.appendChild(el('option',{value:o[0]},o[1]))});sel.value=cur;if(sel.value!==cur)sel.value=''}
 function renderFilters(){
