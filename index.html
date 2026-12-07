@@ -737,7 +737,6 @@ footer.ft .ft-web a:hover{border-bottom-color:#f0d49a}
   </section>
 
   <nav class="filters" aria-label="Filtrer les fiches">
-    <span>Afficher :</span>
     <button type="button" id="f-all" data-f="all" aria-pressed="true">Tous</button>
     <button type="button" id="f-rouge" data-f="rouge" aria-pressed="false">Rouges</button>
     <button type="button" id="f-rose" data-f="rose" aria-pressed="false">Rosé</button>
@@ -1253,6 +1252,8 @@ body:has(#sub-stock:not([hidden])){padding-bottom:84px}
 .mc-outbar{display:none}
 #stk{scroll-margin-top:62px}
 @media (max-width:640px){
+  nav.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  nav.filters button{padding:11px 4px;font-size:12.5px;letter-spacing:.04em;text-align:center}
   .docs-head>span{display:none}
   .mc-outbar{display:flex;justify-content:center;margin:26px 0 8px}
   .mc-outbar .btn{min-width:60%}
